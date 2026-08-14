@@ -1,0 +1,179 @@
+# ============================================================================
+# protected-hosts.yml — the SPEC of a rendered printout (theGrid Cycle 3.1, task #744)
+# Horizon: TARGET. Ratified 2026-08-11, task #744 (README.md §3).
+#
+# PUBLICATION NOTE: in the live lab this file names real hosts — identities,
+# addresses, API endpoints, and per-host hazard notes. Those entries are
+# redacted here and replaced with three representative, fully genericized
+# examples that preserve the schema and the design reasoning. The header
+# and field spec are verbatim.
+# ============================================================================
+# WHAT THIS FILE IS (theGrid D4, id 367): a SPEC, not a pen — see
+# `build-and-deploy.md` §5 for what "pens vs printouts" means and why this
+# file isn't one. The live protected-hosts data is a RENDERED PRINTOUT,
+# machine-written from the D4 pens (.tf grid_policy maps + data-hosts.tf +
+# compose x-grid blocks) by tools/render-policy.sh during the rail's apply
+# (#818's pipeline). Nothing consumes THIS file at runtime; it states the
+# ratified intent the render must reproduce, and its entries seed the pens'
+# initial values. Editing this file changes nothing on its own — change the
+# pens instead.
+#
+# WHAT THIS FILE DECLARES: the single config behind able's Gate C
+# (protected-host access) and Gate B's protected-host awareness
+# (destructive-verb notes), per able D39. **Gate C's grant/TTL mechanics are
+# owned by `agent-access.md` §2 — not restated here.** This file states which
+# hosts are protected and how a tool call is matched to one.
+#
+#   Each entry is an IDENTITY: every name, address, endpoint, gateway
+#   provider, and MCP server that resolves to that host. A tool call matches
+#   the entry if ANY identifier appears in it — ssh alias in a Bash call,
+#   raw IP in a curl, provider name in a gateway_request, MCP server prefix
+#   on a tool name, hostname string in a script. "Bounded ssh access to
+#   the firewall and free-rein API is a no go."
+#
+# WHO CONSUMES IT (all from this ONE file — never fork per-consumer copies)
+#   1. the attended box's PreToolUse policy hook (sees Bash AND MCP calls),
+#      rendered from this file at deploy time: the policy source is authored
+#      once, then baked into the deployed hook artifact at build time rather
+#      than fetched at runtime — no runtime dependency on the knowledge layer
+#      being reachable, and a daily job compares hashes to catch drift
+#      instead of trusting the baked-in copy blindly.
+#   2. the knowledge layer's server-side policy gate — maps gateway
+#      providers -> entry; fleet-capable providers (ansible, docker) must
+#      match on ARGUMENTS (host patterns/limits), not provider name. The
+#      two-layer model (this gate is layer 2, the hook above is layer 1) is
+#      `agent-access.md` §2 — not restated here.
+#   3. (future) the control plane's wrapper — per-target policy for the
+#      unattended executor, same file.
+#
+# MATCHING NOTES FOR IMPLEMENTERS
+#   - hostnames are matched as STRINGS in commands/args, not by resolution:
+#     split-horizon wildcard DNS resolves every internal name to the
+#     reverse proxy, so resolving before matching would both miss the real
+#     target and false-positive on the proxy host.
+#   - ssh alias matching is effectively case-insensitive (OpenSSH lowercases
+#     the CLI hostname before Host-block matching).
+#
+# FIELD SPEC (what each key means, and its allowed values)
+#   slug                — unique entry id, lowercase-hyphenated.
+#   class               — free-text category (hypervisor, storage, firewall,
+#                          …); informational, not matched against.
+#   reason              — why the host is protected; free text, shown to the
+#                          operator at a Gate C/B prompt.
+#   identifiers.*       — ssh_aliases, ssh_users, hostnames, ips,
+#                          api_endpoints, gateway_providers, mcp_servers,
+#                          commands: the string forms that resolve to this
+#                          host (see matching notes above). Any list MAY be
+#                          empty.
+#   gate_c              — prompt-once-per-ttl (default) | always-prompt.
+#                          Grant/TTL mechanics are `agent-access.md` §2's
+#                          rule, not restated here.
+#   gate_c_scope        — OPTIONAL. When set to `ssh-only`, Gate C applies
+#                          only to this entry's ssh_aliases/ssh_users
+#                          identifiers; every other identifier class
+#                          (hostnames, ips, api_endpoints, gateway_providers,
+#                          mcp_servers) is exempt from Gate C entirely.
+#                          Absent means Gate C applies to every identifier
+#                          class. Used in the live file by the home-automation
+#                          entry, where the gateway/API surface stays ungated
+#                          (routine notifications must flow free) and only
+#                          root SSH prompts.
+#   gate_b_extra        — free text surfaced at a Gate B (destructive-verb)
+#                          prompt for this host; states the specific hazard.
+#   always_prompt_vmids — OPTIONAL list of VMIDs that always re-prompt on a
+#                          destructive verb, regardless of any Gate C grant.
+#   ttl_hours           — OPTIONAL per-entry override of the default TTL
+#                          (`agent-access.md` §2); tuned by blast radius.
+#
+# default_gate_c (top-level) — the gate_c value an entry uses when it omits
+#   its own.
+# ============================================================================
+
+version: 1
+default_gate_c: prompt-once-per-ttl
+
+protected_hosts:
+
+  # --------------------------------------------------------------------------
+  # EXAMPLE 1 — the firewall: total blast radius, shortest grant.
+  - slug: firewall
+    class: firewall
+    reason: "The firewall/router/DNS for the entire lab — wildcard DNS overrides and every inter-VLAN rule live here; blast radius is total."
+    identifiers:
+      ssh_aliases: []            # SSH disabled by default; temp-enabled per-change
+      ssh_users: [root]          # only meaningful in combination with the IPs below
+      hostnames: [firewall.example.lab]
+      ips:
+        - 198.51.100.1           # management UI + API
+        # (live file also lists each VLAN gateway interface it owns —
+        #  DNS answers there, so they are identifiers of THIS host)
+      api_endpoints:
+        - "https://198.51.100.1/api"   # REST. NB: the platform's legacy
+                                       # per-interface ruleset is not
+                                       # REST-manageable; config-XML restore
+                                       # replaces the ENTIRE firewall config.
+        - "https://198.51.100.1/"      # web UI
+      gateway_providers: []
+      mcp_servers: []
+    gate_c: prompt-once-per-ttl
+    ttl_hours: 2          # blast radius is total; a grant here expires fastest
+    gate_b_extra: >
+      Standing rule stays on top of Gate C: never touch without explicit permission.
+      Config XML restore is whole-config replacement; a bad DNS/rule change can sever
+      the agent's own control plane while leaving inference up (run the preflight
+      script before and after any change).
+
+  # --------------------------------------------------------------------------
+  # EXAMPLE 2 — a hypervisor node that carries the agent plane itself.
+  - slug: hypervisor-a
+    class: hypervisor
+    reason: "PVE node — carries the agent plane, so a destructive act here can kill the acting agent mid-act. Tenancy is stated by rebuild-architecture.md §6, never here."
+    identifiers:
+      ssh_aliases: [hypervisor-a]            # read-only agent user, scoped sudo
+      ssh_users: [agent-ro, agent-rw, root]  # agent-rw exists, EXPIRED/disarmed by default
+      hostnames: [hypervisor-a.example.lab]
+      ips: [198.51.100.7]
+      api_endpoints: ["https://198.51.100.7:8006/api2/json"]
+      gateway_providers: [proxmox]           # node-parameterized — gate on the node argument
+      mcp_servers: []
+    gate_c: prompt-once-per-ttl
+    always_prompt_vmids: [3100, 3110, 3120]   # the agent-plane guests: destructive verbs
+      # against them ALWAYS re-prompt, regardless of any Gate C grant — self-destruction
+      # never rides a standing grant.
+    gate_b_extra: >
+      This node carries the agent plane and the state layer — a destructive act can both
+      amputate the acting agent mid-act and erase the lab's decisions, tasks,
+      transcripts, and drift record in the same stroke.
+
+  # --------------------------------------------------------------------------
+  # EXAMPLE 3 — off-lab production: identity is command-shaped, not address-shaped.
+  - slug: prod-app
+    class: production-revenue
+    reason: "Live paying-customer production app, hosted off-lab in the cloud; identity spans the cloud instance, its session-manager wrappers, AND the on-lab cold archive."
+    identifiers:
+      ssh_aliases: [prod-app]        # NB: points at the COLD ARCHIVE VM (shut down) —
+                                     # pre-migration data, do-not-delete
+      ssh_users: [agent]
+      hostnames: [app.example.com, www.app.example.com]   # CDN -> cloud instance
+      ips:
+        - 203.0.113.10           # cloud elastic IP
+        - 198.51.100.100         # cold-archive VM (holds full pre-migration DB+objects)
+      api_endpoints: ["https://app.example.com"]
+      gateway_providers: []
+      mcp_servers: []
+      # Off-lab identity is COMMAND-SHAPED, not address-shaped: no public SSH — ops go
+      # via the cloud's session manager. Match the wrappers and the underlying calls:
+      commands: ["app-ssh", "app-status", "app-logs",
+                 "aws ssm start-session", "Name=prod-app-host"]
+    gate_c: prompt-once-per-ttl
+    gate_b_extra: >
+      NEVER-automate stands. Real prod is cloud-side; the lab VM is a cold archive whose
+      only sanctioned act is the documented rollback (start the archive VM + flip the
+      DNS record). Deleting the archive VM or its storage destroys the pre-migration
+      universe.
+
+  # --------------------------------------------------------------------------
+  # The live file continues: storage appliance, backup server, second and
+  # third hypervisor nodes, home automation (the gate_c_scope: ssh-only
+  # case), public-ingress proxy, and the production-parity staging host —
+  # ten entries in all, each following the same schema.
