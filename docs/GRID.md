@@ -350,7 +350,7 @@ file (§3).
 
 **I-15 — The break-glass re-secret path has a drill recorded in brain within the last
 quarter.**
-flynn is the re-secret path for a dead dumont (able D41; `agent-access.md` §1), and dumont
+flynn is the re-secret path for a dead dumont (able D41; `agent-access.md` §2), and dumont
 holds the crown jewels once Infisical moves — fleet-wide keys, eventually Infisical
 itself. A recovery path never walked is the same hypothesis as a backup never restored:
 this is I-14's rule applied to the lab's last resort, on I-14's cadence and recording

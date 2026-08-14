@@ -173,6 +173,11 @@ reading.
 - **D8** — Workload identity is the secret-delivery standard: per-host scoped machine
   identities for hosts that pull, deploy-time push for the rest; the executor never
   holds one.
+- **D26** — Invariant severity is three classes — breach / drift / debt — assigned by
+  what a failure means; a check's class changes as the lab matures.
+- **D27** — I-14: every protection tier (guest / data / state) has a restore verified
+  within the last quarter, recorded in brain; an invariant whose check cannot be
+  evaluated counts as failing.
 - **D29** — Severity class is derived from brain migration state, never hand-stamped —
   the class table states rules ("Debt while the named migration is open; Drift after"),
   not current status.
