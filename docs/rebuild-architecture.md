@@ -49,7 +49,7 @@ alongside media and observability; Tailscale on OPNsense with the legacy VPN LXC
 | node-1 | Xeon E-2224G | 4C/4T | 62.6 GB | **yes** | **UHD P630, `renderD128` live** | Memory bank, ~1 free core |
 | node-3 | Xeon E5-2690 | 8C/16T | 31.3 GB | **no** | **none** | Raw cores only; oldest ISA |
 | node-2 | Core i5-4460 | 4C/4T | 15.6 GB | yes | HD 4600 (+ GTX 750 Ti) | Small, balanced |
-| node-4 | Core i5-10505 | 6C/12T | 32 GB | yes | UHD 630 | Balanced, newest ISA |
+| node-4 | Core i5-10505 | 6C/12T | 16 → 32 (target, §16) | yes | UHD 630 | Balanced, newest ISA |
 | node-5 | Ryzen 7 3700X | 8C/16T | 31.3 GB | yes | none (RTX → the gaming VM) | Cores free, memory full |
 
 **Three properties drive most of this document:**
@@ -153,7 +153,8 @@ Before placing anything: **does this service survive a TrueNAS outage?**
   where degraded-mode value is genuinely low.
 - **Blast duration scales with tenant count.** Every disk-replacement cycle on node-1 now
   takes its whole tenant list down and restart-storms them against a NAS that imports its
-  pool last. This is a live concern, not hypothetical — a disk swap is imminent.
+  pool last. This is a structural concern, not hypothetical — it re-fires with every
+  disk swap the mirror needs.
 
 **Corollary — spend isolation only where survival is useful.** Nobody needs Bookstack or
 Homarr up while the NAS is down; isolating them buys a property no one would use. Isolation

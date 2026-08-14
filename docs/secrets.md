@@ -77,7 +77,7 @@ attended — pulling at the moment of use is the right shape for them.
 the media host, the docker VMs, frigate, the LXCs. Ansible delivers their secrets when it
 converges the host; an unused standing credential on a box that never fetches anything on
 its own is strictly worse than none. This is the same shape as the existing 2-account host
-baseline (D195 — `ansible` locked-password NOPASSWD, `admin`/humans
+baseline (D195 — `ansible` locked-password NOPASSWD, `clu`/humans
 password-gated): the credential a box holds should match the job it actually does.
 
 **jarvis NEVER gets one — stated here as a hard rule so nobody "helpfully" adds it later**

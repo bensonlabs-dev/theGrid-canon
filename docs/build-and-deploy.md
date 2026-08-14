@@ -684,8 +684,8 @@ VM/LXC MAY be created by a Semaphore template — that path belongs to the terra
 rail (§2) exclusively.
 
 **Still serving: playbook execution against every host not yet converted.**
-`jarvis_bootstrap.yml`'s own header states the exit condition explicitly for the one
-host that has already crossed over: "Durable edits go HERE from now on, driven by
+`jarvis_bootstrap.yml`'s own header states the exit condition explicitly for jarvis,
+the first host in the conversion order: "Durable edits go HERE from now on, driven by
 `.gitea/workflows/ansible.yml` on dumont's runner — not by hand-running Semaphore's
 `jarvis_bootstrap` template, which this rail supersedes." A host leaves Semaphore the
 moment two things are both true: **its playbooks live in theGrid's `ansible/`**, and
@@ -693,10 +693,10 @@ moment two things are both true: **its playbooks live in theGrid's `ansible/`**,
 Semaphore-vault key). Until both are true for a given host, Semaphore keeps running
 its playbooks exactly as before — this is a strangler-fig conversion, not a cutover.
 
-**Semaphore itself has a target home, and it isn't retirement (yet).** `rebuild-architecture.md`'s
-node-3 host map and able D41's docker-host-a tenant-disposition table both place the
-"Semaphore role" on dumont alongside terraform/ansible/Portainer/the wrapper/the
-trigger host — docker-host-a sheds its tenants into dumont and then retires entirely;
+**Semaphore itself has a target home, and it isn't retirement (yet).** `rebuild-architecture.md`
+§6 (authoritative for guest contents, per its §7.5) and able D41's docker-host-a
+tenant-disposition table both place the "Semaphore role" on dumont —
+docker-host-a sheds its tenants into dumont and then retires entirely;
 Semaphore is one of the tenants that moves with it, not one that gets deleted at that
 step. Full Semaphore retirement is an end-state, reached only once every host it still
 serves has converted — no target decision sets a date for that, and none should be
@@ -726,7 +726,7 @@ inferred from this document.
   assigned.
 - **Graceful degradation when a rail secret is absent.** The playbooks MUST degrade
   gracefully rather than fail hard: a missing password (the Gitea Actions equivalent of
-  `LOCAL_ADMIN_PASSWORD`, brain task #824) means `admin` keeps no password and a
+  `LOCAL_ADMIN_PASSWORD`, brain task #824) means `clu` keeps no password and a
   warning prints; a missing `DUMONT_INFISICAL_CLIENT_ID` (brain task #834) keeps the
   Infisical agent disarmed rather than erroring.
 - **The wrapper's firewall allow-rule has no chosen tool yet.** `wrapper_deploy.yml`'s

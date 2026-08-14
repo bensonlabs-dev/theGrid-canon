@@ -1,6 +1,9 @@
 # ============================================================================
 # protected-hosts.yml — the SPEC of a rendered printout (theGrid Cycle 3.1, task #744)
-# Horizon: TARGET. Ratified 2026-08-11, task #744 (README.md §3).
+# Horizon: TARGET. Ratified 2026-08-11, task #744 (README.md §3). The Horizon
+# stamp governs normative status (ratified intent the render must reproduce);
+# README.md §3.1 governs identifier currency (present addressing) — two
+# attributes, not a contradiction.
 #
 # PUBLICATION NOTE: in the live lab this file names real hosts — identities,
 # addresses, API endpoints, and per-host hazard notes. Those entries are

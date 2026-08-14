@@ -178,7 +178,8 @@ own host — never collapsed into one master key merely because dumont holds all
 it's rotated — live in `secrets.md` §7; this document's concern is the role dumont
 plays, not its keys' shape.
 
-v1 is deliberately minimal: gitea runner + terraform + ansible + wrapper + trigger host.
+v1 is deliberately minimal — what it holds is penned in `rebuild-architecture.md` §6,
+authoritative for guest contents (its §7.5), never restated here.
 docker-host-a sheds tenants into it and retires; it is never upgraded in place, because
 promoting it would drag its sprawl into the crown-jewel box (the same
 allow-list-from-zero start jarvis got).

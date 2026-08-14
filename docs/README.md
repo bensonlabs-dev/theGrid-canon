@@ -68,9 +68,9 @@ term means in this lab), not new rulings.
   the SaaS (its own D2) and additionally gated on a scope re-review against able D36–D41
   before resuming. Cited as `grid-core D2` etc.
 
-- **the SaaS** — a commercial product the operator runs, with paying customers, hosted on
-  the same cluster this directory governs. Its product and codebase names are genericized
-  in this public copy; its own brain project's decisions are cited as `saas D35` etc.
+- **the SaaS** — a commercial product the operator runs, with paying customers. Its
+  product and codebase names are genericized in this public copy; its own brain
+  project's decisions are cited as `saas D35` etc.
 
 - **rail** — The CI/CD pipeline that turns a reviewed git commit into running
   infrastructure: Gitea Actions on dumont's runner, running terraform (existence) then
@@ -89,10 +89,10 @@ term means in this lab), not new rulings.
   recall is proven.
 
 - **SOP-/RC-/D- numbering** — Three separate, non-overlapping identifier families:
-  - **RC-n** ("ruling candidate") — a standing judgment in `docs/RULINGS.md` (one level up
-    from this directory), Zak's default answer to a recurring question. Cited as `RC-19`.
-  - **SOP-n** — a harness-independent how-to procedure in `docs/SOPS.md` (one level up from
-    this directory), derived by agents rather than ruled by Zak. Cited as `SOP-6`.
+  - **RC-n** ("ruling candidate") — a standing judgment in the legacy `Homelab/homelab`
+    repo's `docs/RULINGS.md`, Zak's default answer to a recurring question. Cited as `RC-19`.
+  - **SOP-n** — a harness-independent how-to procedure in the legacy `Homelab/homelab`
+    repo's `docs/SOPS.md`, derived by agents rather than ruled by Zak. Cited as `SOP-6`.
   - **D-n** — a brain decision record, always scoped to one brain project and cited with
     that project's name — `able D41`, `theGrid D5`, `homelab D24`, `grid-knowledge D2`. The
     same number (`D5`) names a different decision in each project, so the project name is
@@ -140,8 +140,10 @@ interchangeable.
    ratified intent — the other half. Any hand-written document claiming to describe the
    present is illegitimate wherever it lives.
 
-2. **Work here becomes real ONLY through theGrid's cycle tasks** (brain project `thegrid`,
-   cycles = sprints). Finding this directory is not an instruction to start building it.
+2. **Self-initiated work here becomes real ONLY through theGrid's cycle tasks** (brain
+   project `thegrid`, cycles = sprints); work the operator asks for is authorized by the
+   ask itself and governed in shape by this canon (`agent-access.md` §5's who-initiated
+   rule). Finding this directory is not an instruction to start building it.
    No agent self-initiates a target-state move — not helpfully, not opportunistically,
    not "while I'm in there."
 

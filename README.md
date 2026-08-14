@@ -39,9 +39,10 @@ jarvis / dumont / brain) are the architecture's vocabulary, not host identifiers
 kept. `docs/protected-hosts.yml`'s live entries are replaced by three
 genericized examples that preserve the schema and reasoning. Internal reference numbers
 (brain decisions `D-n`, tasks `#n`, rulings `RC-n`) are kept — they are how the
-governance system cites itself, and the documents explain the notation. `REFERENCES.md`
-resolves them: every ruling the canon cites, excerpted in full, plus a one-line register
-of every cited decision. One reference class does not resolve here: the canon cites its
+governance system cites itself, and the documents explain the notation. The documents
+they point into — the legacy repo's `docs/RULINGS.md` and `docs/SOPS.md` — do not ship
+in this public edition; `REFERENCES.md` is their resolver: every ruling the canon cites,
+excerpted in full, plus a one-line register of every cited decision. One reference class does not resolve here: the canon cites its
 reference implementation (CI workflows, playbooks) in the golden monorepo, which remains
 private — the citations describe working code, but every rule is stated fully enough to
 stand without reading it.

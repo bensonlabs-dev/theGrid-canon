@@ -50,6 +50,13 @@ itself is proof prose failed. If something can only be prevented by remembering 
 careful, treat it as unprevented. Applies to everything, not just secrets: manifest
 drift, missed steps, repeated misconfigurations. Build around this.
 
+**RC-7 — Private/LAN-only by default. Everything.**
+Everything is built private/LAN-only by default — repos, services, artifacts, published
+pages. Exposure beyond the LAN happens only on Zak's explicit instruction naming the thing
+being exposed ("make it public", "give it a DMZ ingress entry"). Before anything flips
+public: full secret + personal-info scan first. Never via instance-wide visibility toggles
+that affect more than the named thing.
+
 **RC-11 — Ansible: `--check` first, always.**
 Every Ansible run against the homelab gets a `--check` dry-run first — especially via
 the legacy runner, where API parameters are never assumed to work as expected. When a
