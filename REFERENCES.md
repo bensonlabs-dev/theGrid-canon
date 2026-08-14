@@ -173,6 +173,31 @@ reading.
 - **D8** — Workload identity is the secret-delivery standard: per-host scoped machine
   identities for hosts that pull, deploy-time push for the rest; the executor never
   holds one.
+- **D29** — Severity class is derived from brain migration state, never hand-stamped —
+  the class table states rules ("Debt while the named migration is open; Drift after"),
+  not current status.
+- **D30** — Evaluability binds every invariant check: a check that cannot be evaluated
+  counts as failing, never as passing or exempt — and no check may pass on silence or
+  absence.
+- **D31** — I-4's container check derives its host set from the terraform-rendered
+  inventory (the same derivation precedent as I-2) — canon never enumerates hosts.
+- **D33** — I-15: the break-glass re-secret path (flynn recovering a dead dumont) has a
+  drill recorded in brain within the last quarter — the restore principle generalized to
+  the lab's last resort.
+- **D34** — I-16: the escalation path is proven to deliver — a synthetic floor-to-phone
+  interrupt arrives on a cadence, its delivery recorded in brain; the dead-man watches
+  the trigger host, not the path.
+- **D35** — Gate C's tap is a named-device visibility checkpoint, not discretionary
+  authorization ("the reason for the tap isn't to block the access. I will likely never
+  not tap yes. It's the pause that allows me to SEE which device is being accessed, and
+  stops the agent from accessing it when I haven't asked for it"); grant counting
+  rejected — frequency measures nothing when the answer is structurally always yes.
+- **D38** — The observe verb's http aspect takes its targets from a git-registered list
+  — read-side egress made unrepresentable at design time; the rest of the read-side
+  finding (an egress firewall, threat-model prose, an ingestion-trust rule for the DMZ
+  ingress LXC's internet-writable log text) declined as disproportionate.
+- **D39** — able's sudo breadth is ruled where identity classes live — secrets.md §13.1
+  pens it, citing §5.1 for reasoning only.
 
 **grid-knowledge (merged into theGrid)**
 - **D1** — The knowledge layer becomes the single WRITABLE source of truth — facts

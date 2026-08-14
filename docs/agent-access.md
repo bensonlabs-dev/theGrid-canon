@@ -106,6 +106,19 @@ logs instead of blocks:
   the same transport-agnosticism — `delete_guest` via MCP is as destructive as `rm` via
   ssh.
 
+**What the Gate C tap is for** (theGrid D35 / 400): the prompt is a **consent-visibility
+checkpoint, not discretionary authorization**. Its two jobs: the operator *sees the named
+protected device* before anything touches it, and an agent reaching for a protected host
+the operator never asked about fires a prompt that is itself the alarm — the tap's value
+is the pause and the name, never the discrimination ("I will likely never not tap yes").
+Cheap re-approval — one more tap, not a ceremony — is therefore correct design rather
+than a worn safety: blocking a request the operator initiated was never the goal, and
+`secrets.md` §5.1's approval-reflex warning indicts discretionary approvals, not this
+prompt. The honest residual: a habituated operator can tap through without reading the
+device name. The mitigation is the design itself — the prompt is per-device and names
+it, so in a session where no protected host was asked about, an unexpected name is the
+salient event, not one more yes.
+
 One declared config — `protected-hosts.yml`, in git per the able D38 pattern — enforced at
 **both** existing points: the able PreToolUse hook, which is D274's **layer 1** (the
 local tripwire — it sees Bash and MCP calls alike, pattern-matches destructive commands,
@@ -202,7 +215,11 @@ original 18-verb draft to nine, then to five — cited here for provenance, not 
   earlier host_probe/http_probe/gw_read split). `aspect` is drawn from a git-registered
   registry (kuma, prometheus, unit/journal, docker, loki, http, proxmox reads) with **no
   `all` default** — every call names its aspect, is audit-logged, and mutation is
-  unrepresentable by construction.
+  unrepresentable by construction. The http aspect's **targets** are likewise drawn from
+  a git-registered allowlist, governed by the same registry mechanism as the aspects
+  themselves (theGrid D38 / 403): an arbitrary-URL http call is unrepresentable, so a
+  read through one aspect cannot be encoded into an http call against a URL nobody
+  registered — the read-side egress channel is closed by construction, not by policy.
 - **`task_create(title, body, project?, priority?)`** — create-only; completion is
   dispatch's own code-derived bookkeeping, never a worker action. Zak's governing line:
   **"in-the-loop = visibility after, never approval before."** Every call carries

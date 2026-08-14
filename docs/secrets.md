@@ -149,6 +149,11 @@ relocates the same work somewhere with no safety at all — not risk that has be
 away. Guardrails reduce but never replace judgment; an agent operating on able is expected
 to decline things the gates would have allowed.
 
+The approval-reflex warning above indicts *discretionary* approvals — prompts whose value
+lies in the operator sometimes saying no. It does not indict Gate C's cheapness: that
+prompt's safety is the naming of the device, not the discrimination (`agent-access.md` §2,
+Gate C — theGrid D35 / 400).
+
 ## 6. Identity declared, credential delivered (theGrid D8)
 
 **Terraform/git declare who an identity is and what it may read** — client ID, project,
@@ -304,7 +309,7 @@ permanently, and it cannot be reconstructed after the fact.
 |---|---|---|---|
 | `clu` | human — Zak | **password-required, never NOPASSWD** | key, interactive |
 | `ansible` | programmatic, broad | NOPASSWD | **locked password — no interactive path at all** |
-| `able` | agent, attended | broad (§5.1) | key, its own identity |
+| `able` | agent, attended | broad — ruled below (theGrid D39 / 404) | key, its own identity |
 | the wrapper's runtime account | programmatic, narrow | scoped to the verbs it executes | key, service-only |
 
 The differences are deliberate, not inherited:
@@ -316,8 +321,12 @@ The differences are deliberate, not inherited:
   lives on workstations; if it is exfiltrated, escalation must still be missing something.
   A `sudoers.d` file for the human account is a defect, always.
 - **Agents act as themselves.** able holds its own account so its actions attribute to an
-  agent and never to a person. Its sudo is broad by ruling (§5.1) — gates govern it, not
-  credential scope.
+  agent and never to a person. **Its sudo is broad by this ruling** (theGrid D39 / 404):
+  gates govern it, not credential scope, and narrowing the identity would relocate the
+  same work to flynn, the box with no gates at all. §5.1 carries that reasoning and is
+  cited for the *reasoning*, never as the ruling — §5.1 rules on able's Infisical secret
+  scope ("Breadth is about *which secrets*, never about *whose identity*"); the sudo
+  breadth is ruled here.
 - **The wrapper is narrow because it is unattended and unwatched.** If it acted through the
   automation account it would hold full root everywhere and the verb gates would be
   software-only (theGrid D7).

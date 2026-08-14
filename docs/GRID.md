@@ -21,7 +21,8 @@ is a **present-tense invariant with a machine check**: true or false at any mome
 **Lifecycle** (mirrors RULINGS.md): agents propose invariants; Zak ratifies; ratified
 invariants change only by superseding ruling. Checks run through the conformance
 machinery — `fleet-conformance` (#709) is check I-3's engine and the pattern for the
-rest: scheduled, no-LLM, one deduped journal line, silent when green.
+rest: scheduled, no-LLM, one deduped journal line — the quiet heartbeat whose presence
+is the pass (I-3).
 **Exceptions live inside the spec** with reasons and review conditions — omitting them
 parks conformance permanently below 100% and the number stops meaning anything.
 
@@ -50,28 +51,45 @@ assigned by **what the failure means**, never by how alarming it feels.
 | **Drift** | Reality has diverged from what is declared; nothing is on fire | Files a task. Fixed on the next pass. Standing for a week is acceptable. |
 | **Debt** | A rule the lab has not reached yet — an unfinished migration, not a failure | Counts against conformance and nothing else. No task, no alert. |
 
-**A check changes class as the lab matures.** Class is a property of the invariant *at this
-point in the migration*, not of the rule forever. I-9 ("able runs zero unattended units") is
-**debt** while the timer migration is in flight — able is *expected* to fail it. The day
-that migration closes, it becomes **drift**, because from then on a unit appearing on able
-means something regressed. Reclassification is an amendment like any other (§6).
+**A check's class is derived, never hand-stamped** (theGrid D29 / 394, refining D26 / 390).
+Class changes as the lab matures — but which class an invariant holds *right now* is
+enactment status, and status lives in brain (`README.md` rule 3). Canon therefore states
+the **class rule**: for a transitional invariant, the named migration whose open state in
+brain holds it at Debt, and the class it takes when that migration closes. The current
+class is computed from brain at read time. I-9 ("able runs zero unattended units") is Debt
+while the timer migration is open in brain — able is *expected* to fail it — and reads as
+Drift from the moment that migration closes, because from then on a unit appearing on able
+means something regressed. No reclassification edit exists to forget: changing a class
+*rule* is an amendment like any other (§6); the class flipping when its migration closes
+is a computation, not an amendment.
 
-| Invariant | Class | Why |
-|---|---|---|
-| I-1 guests declared in terraform | Debt → Drift | Most guests predate the rail; becomes drift once conversion completes |
-| I-2 inventory rendered, never authored | Drift | A hand-edit is a regression against the rendered file |
-| I-3 config layer conforms (`--check` changed=0) | Drift | Divergence between manifest and box, by definition |
-| I-4 containers belong to declared stacks | Debt → Drift | Stacks have not migrated yet; drift once they have |
-| I-5 network policy declared, not hand-applied | Debt | Gated on the OPNsense ruleset migration |
-| I-6 brain mirrors the cluster | Drift | Disagreement is stale data, not danger |
-| I-7 every guest in the backup job | **Drift, highest stakes** | Nothing is wrong *now*, but an unprotected guest accrues unrecoverable exposure daily. Treat as the drift that gets fixed first. |
-| I-8 no secret in a golden history | **Breach** | Consequences leave the lab; a credential is exposed and the history cannot be cleaned. The only current breach-class check. |
-| I-9 able runs zero unattended units | Debt → Drift | Debt until the timer migration closes; a regression afterwards |
-| I-10 unattended work fires from the floor | Debt | The floor is mid-construction |
-| I-11 every fix writes a ledger row | Drift | The record thins; nothing breaks |
-| I-12 memory stores agree | Drift | Divergence between two views of the same facts |
-| I-13 phase fields capped | Drift | A schema constraint; consequence is cosmetic |
-| I-14 restore verified per tier this quarter | Drift | A stale verification is not an outage, but it is the drift discovered at the worst possible moment |
+| Invariant | Class rule |
+|---|---|
+| I-1 guests declared in terraform | Debt while the terraform conversion is open in brain; Drift after |
+| I-2 inventory rendered, never authored | Drift — a hand-edit is a regression against the rendered file |
+| I-3 config layer conforms (`--check` changed=0) | Drift — divergence between manifest and box, by definition |
+| I-4 containers belong to declared stacks | Debt while the stack migration is open in brain; Drift after |
+| I-5 network policy declared, not hand-applied | Debt while the OPNsense ruleset migration is open in brain; Drift after |
+| I-6 brain mirrors the cluster | Drift — disagreement is stale data, not danger |
+| I-7 every guest in the backup job | **Drift, highest stakes** — an unprotected guest accrues unrecoverable exposure daily; the drift that gets fixed first |
+| I-8 no secret in a golden history | **Breach** — consequences leave the lab; a credential is exposed and the history cannot be cleaned |
+| I-9 able runs zero unattended units | Debt while the timer migration is open in brain; Drift after |
+| I-10 unattended work fires from the floor | Debt while the floor build-out is open in brain; Drift after |
+| I-11 every fix writes a ledger row | Drift — the record thins; nothing breaks |
+| I-12 memory stores agree | Drift — divergence between two views of the same facts |
+| I-13 phase fields capped | Drift — a schema constraint; consequence is cosmetic |
+| I-14 restore verified per tier this quarter | Drift — a stale verification is not an outage, but it is the drift discovered at the worst possible moment |
+| I-15 re-secret drill recorded this quarter | Debt while the Infisical-to-dumont migration is open in brain; Drift after |
+| I-16 escalation path proven to deliver | Debt while the floor build-out is open in brain; Drift after |
+
+**A check that cannot be evaluated counts as failing — never as passing, never as
+exempt** (theGrid D30 / 395, generalizing D27 / 391). The clause binds every invariant,
+not just I-14, where it was first stated. No check may pass on silence or absence: a
+check that greens on its own outage fails silently in the permissive direction — the
+property able D36 rejected presence-detection mechanisms for (`agent-access.md` §1).
+Wherever a check's naive reading would be satisfied vacuously — an empty enumeration, a
+quiet journal, an unreachable host contributing nothing — the check demands positive
+evidence, so failure-to-evaluate stays distinguishable from pass.
 
 That exactly one invariant is breach-class is the point rather than an oversight: an
 emergency that fires constantly is not an emergency. If a second check ever justifies the
@@ -94,8 +112,11 @@ git clone --quiet git@git.example.lab:Homelab/theGrid.git /tmp/grid-check && \
   grep -rhoE 'vm_id\s*=\s*[0-9]+' /tmp/grid-check/terraform | grep -oE '[0-9]+' | sort -n
 # real set (single cluster — any node answers for all; templates 9xxx out of scope)
 ssh node-1 "sudo pvesh get /cluster/resources --type vm --output-format json" \
-  | jq -r '.[] | select(.template != 1) | .vmid' | sort -n
-# PASS: real ⊆ declared ∪ ratified exceptions
+  | jq -r '.[] | select(.template != 1) | .vmid' | sort -n | grep . \
+  || echo "FAIL: real set empty or unreadable"
+# PASS: real ⊆ declared ∪ ratified exceptions, over a NON-EMPTY real set.
+# A failed pvesh or an empty enumeration is a FAIL (§1) — the empty set satisfies
+# every subset condition vacuously, which is exactly the pass this check must not grant.
 ```
 
 Exceptions (scoped): HAOS, TrueNAS, the gaming VM, the SaaS prod + dev pair —
@@ -118,24 +139,42 @@ head -3 ~/Projects/homelab/ansible/inventory/hosts.yml
 **I-3 — The config layer conforms: fleet-wide `--check` reports changed=0.**
 Every box's identity manifest, run in check mode nightly, changes nothing — declaration
 and reality agree (#709; RC-11 made check-first the rule, this makes it the report).
+Every run emits exactly one deduped summary line — the pass is the quiet heartbeat,
+never silence (§1): a journal empty for 26h means the run did not happen, and a run that
+never happened is not a green run.
 
 ```
-journalctl --user -u fleet-conformance --since -26h --no-pager   # silent when green
-fleet-conformance --print-only                                   # on-demand run
-# PASS: changed=0 for every fleet member (silence in the journal IS the pass)
+journalctl --user -u fleet-conformance --since -26h --no-pager \
+  | grep 'fleet-conformance:'      # the heartbeat, e.g. "fleet-conformance: 14 hosts, changed=0"
+fleet-conformance --print-only     # on-demand run
+# PASS: a heartbeat line within 26h AND changed=0 for every fleet member.
+# No heartbeat in the window is a FAIL, whatever the reason the run went missing.
 ```
 
 **I-4 — Every running container belongs to a compose stack declared in theGrid.**
 One folder per stack in the monorepo (`build-and-deploy.md` §1, §7, theGrid D2 / 365); `docker compose up`
 against git is the whole deployment story. `homelab-stacks` feeds content in as services
-convert, then freezes with the crust era.
+convert, then freezes with the crust era. The host set is the `docker-hosts` group of the
+terraform-rendered inventory (the I-2 artifact) — derived, never enumerated in canon
+(theGrid D31 / 396; canon states the principle, not the enumeration, per `README.md`
+rule 1, and the derivation precedent is I-2). A new container host is covered the moment
+terraform declares it, and no hostname is written here to outlive its retirement
+(`agent-access.md` §7).
 
 ```
-for h in docker-host-a docker-host-b docker-host-c media-host; do
-  ssh $h 'docker ps --format "{{.Label \"com.docker.compose.project\"}}"' | sort -u
+# host set: the docker-hosts group of the rendered inventory — path derived, never re-typed
+INV=$(terraform -chdir=terraform output -raw ansible_inventory_path)
+HOSTS=$(ansible-inventory -i "$INV" --list | jq -r '."docker-hosts".hosts[]?')
+[ -n "$HOSTS" ] || echo "FAIL: docker-hosts group empty or inventory unreadable"
+for h in $HOSTS; do
+  { ssh $h 'docker ps --format "{{.Label \"com.docker.compose.project\"}}"' \
+      || echo "FAIL: $h unreachable"; } | sort -u
 done
 # PASS: no empty line (every container is compose-managed) AND every project name
-#       matches a stacks/<name>/docker-compose.yml in theGrid
+#       matches a stacks/<name>/docker-compose.yml in theGrid AND every host answered,
+#       over a NON-EMPTY derived host set (§1 — an empty group passes nothing vacuously).
+# An unreachable host is a FAIL (§1), never an empty contribution — a host that cannot
+# be enumerated is a host whose containers this check knows nothing about.
 ```
 
 **I-5 — Network policy is declared, not hand-applied.**
@@ -303,10 +342,50 @@ TOKEN=$(brain-secret BRAIN_API_TOKEN); curl -s -H "Authorization: Bearer $TOKEN"
 ```
 
 **Class: drift** (§1) — a stale verification is not an outage, but it is the drift whose
-consequence is discovered at the worst possible moment. **An invariant whose check cannot
-be evaluated — here, if the restore-record endpoint is absent — counts as failing, never
-as passing or as exempt.** Whether the recording machinery currently exists is a fact for
-brain, never for this file (§3).
+consequence is discovered at the worst possible moment. An absent restore-record endpoint
+means the check cannot be evaluated, and an unevaluable check fails — §1's evaluability
+clause (theGrid D30 / 395) applied here, where it was first ruled (theGrid D27 / 391).
+Whether the recording machinery currently exists is a fact for brain, never for this
+file (§3).
+
+**I-15 — The break-glass re-secret path has a drill recorded in brain within the last
+quarter.**
+flynn is the re-secret path for a dead dumont (able D41; `agent-access.md` §1), and dumont
+holds the crown jewels once Infisical moves — fleet-wide keys, eventually Infisical
+itself. A recovery path never walked is the same hypothesis as a backup never restored:
+this is I-14's rule applied to the lab's last resort, on I-14's cadence and recording
+convention (theGrid D33 / 398). The drill — flynn re-secreting dumont, end to end — is
+recorded in brain when performed; a drill that failed is recorded too and does not
+satisfy the invariant: the path stays due until a drill actually comes back. The check
+never performs the drill it checks for — a re-secret is a sovereign, attended act on
+flynn, and stays one.
+
+```
+# PASS: the most recent successful flynn→dumont re-secret drill is < 90 days old.
+# Drills are recorded in brain (I-14's recording convention); this reads the record.
+TOKEN=$(brain-secret BRAIN_API_TOKEN); curl -s -H "Authorization: Bearer $TOKEN" \
+  "http://brain.example.lab:8800/drills/latest" \
+  | jq -r '.[] | select(.kind=="re-secret") | "\(.outcome) \(.performed_at)"'
+# An absent or unreadable drill record is a FAIL (§1) — never a pass, never an exemption.
+```
+
+**I-16 — The escalation path is proven to deliver.**
+`escalate` is deliberately the *only* path from floor work to a human interrupt
+(`agent-access.md` §3), which makes its silent failure the worst silence in the lab: a
+broken path looks exactly like a quiet night, and the existing dead-man watches the
+trigger host, not the path. A synthetic escalation therefore exercises the whole path —
+floor → escalate → HA → phone — on a cadence, and its delivery is recorded in brain; the
+check reads that record (theGrid D34 / 399). The cadence is a policy fact in the pen
+(`build-and-deploy.md` §5), never a number here.
+
+```
+# PASS: the most recent synthetic escalation is DELIVERED, within the penned cadence.
+TOKEN=$(brain-secret BRAIN_API_TOKEN); curl -s -H "Authorization: Bearer $TOKEN" \
+  "http://brain.example.lab:8800/escalations/synthetic/latest" \
+  | jq -r '"\(.outcome) \(.delivered_at)"'
+# No record within the window, an outcome that is not DELIVERED, or an unreadable
+# record: each is a FAIL (§1) — a path that cannot prove delivery has not delivered.
+```
 
 ---
 
